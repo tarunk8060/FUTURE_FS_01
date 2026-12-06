@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -16,14 +16,24 @@ from app.routers import (
     admin_resume
 )
 
+_db_initialized = False
+
+def _ensure_seeded() -> None:
+    """Ensure DB tables and default admin/content exist even when ASGI lifespan is skipped."""
+    global _db_initialized
+    if _db_initialized:
+        return
+    try:
+        seed_database()
+        _db_initialized = True
+    except Exception as e:
+        print(f"[!] Warning during DB startup seed: {e}", flush=True)
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup: Ensure tables exist and seed default admin & initial content
     print(f"[*] Starting {settings.APP_NAME}...", flush=True)
-    try:
-        seed_database()
-    except Exception as e:
-        print(f"[!] Warning during DB startup seed: {e}", flush=True)
+    _ensure_seeded()
     yield
     print("[*] Shutting down CMS backend...", flush=True)
 
@@ -42,6 +52,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.middleware("http")
+async def ensure_db_ready_middleware(request: Request, call_next):
+    _ensure_seeded()
+    return await call_next(request)
 
 # Mount local uploads directory for persistent image serving
 uploads_path = settings.UPLOAD_DIR

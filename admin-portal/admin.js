@@ -723,10 +723,11 @@ function resolvePortfolioAssetUrl(url) {
   if (!url) return '';
   if (url.startsWith('http://') || url.startsWith('https://')) return url;
   if (url.startsWith('/uploads/')) return `${API_BASE}${url}`;
+  const clean = url.replace(/^\/+/, '');
   if (window.location.port === '3001') {
-    return `http://localhost:3000/${url.replace(/^\/+/, '')}`;
+    return `http://localhost:3000/${clean}`;
   }
-  return url;
+  return `/${clean}`;
 }
 
 function populateResumeView(cfg) {
@@ -875,10 +876,7 @@ function closeModal(modalId) {
 }
 
 function resolveMediaUrl(url) {
-  if (!url) return '';
-  if (url.startsWith('http://') || url.startsWith('https://')) return url;
-  if (url.startsWith('/uploads/')) return `${API_BASE}${url}`;
-  return url;
+  return resolvePortfolioAssetUrl(url);
 }
 
 function escapeHtml(str) {

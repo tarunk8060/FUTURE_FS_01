@@ -1,5 +1,9 @@
 {
   "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.py" },
+    { "source": "/uploads/(.*)", "destination": "/api/index.py" },
+    { "source": "/docs", "destination": "/api/index.py" },
+    { "source": "/openapi.json", "destination": "/api/index.py" },
     { "source": "/admin", "destination": "/admin-portal/index.html" },
     { "source": "/admin/", "destination": "/admin-portal/index.html" },
     { "source": "/admin/:path*", "destination": "/admin-portal/:path*" }

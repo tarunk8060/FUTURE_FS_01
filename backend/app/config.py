@@ -17,9 +17,15 @@ class Settings(BaseSettings):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        if not self.DATABASE_URL or "./portfolio.db" in self.DATABASE_URL:
+        is_vercel = bool(os.environ.get("VERCEL"))
+        if is_vercel:
+            self.UPLOAD_DIR = Path("/tmp/uploads")
+            if not self.DATABASE_URL or "./portfolio.db" in self.DATABASE_URL or "sqlite" in self.DATABASE_URL and "/tmp/" not in self.DATABASE_URL:
+                self.DATABASE_URL = "sqlite:////tmp/portfolio.db"
+        elif not self.DATABASE_URL or "./portfolio.db" in self.DATABASE_URL:
             db_path = (BASE_DIR / "portfolio.db").as_posix()
             self.DATABASE_URL = f"sqlite:///{db_path}"
+        self.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
     # JWT Authentication
     JWT_SECRET: str = "tarunk_portfolio_admin_jwt_secret_dev_2026_super_secure"
@@ -71,6 +77,3 @@ class Settings(BaseSettings):
         extra = "ignore"
 
 settings = Settings()
-
-# Ensure uploads directory exists
-settings.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)

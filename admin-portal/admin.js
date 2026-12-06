@@ -921,13 +921,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('loginForm')?.addEventListener('submit', handleLogin);
   document.getElementById('logoutBtn')?.addEventListener('click', logout);
 
-  // Auto-fill test credentials button
-  document.getElementById('fillDemoCredsBtn')?.addEventListener('click', () => {
-    document.getElementById('loginEmail').value = 'admin@tarunk.dev';
-    document.getElementById('loginPassword').value = 'Admin@TarunK2026!';
-    showToast('Test credentials filled. Click Sign In.');
-  });
-
   // Navigation items
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1074,6 +1067,7 @@ document.addEventListener('DOMContentLoaded', () => {
     handleMediaUpload(file, (res) => {
       const resultBox = document.getElementById('mediaUploadResult');
       resultBox.style.display = 'block';
+      resultBox.dataset.filename = res.filename;
       document.getElementById('mediaUploadedImg').src = resolveMediaUrl(res.url);
       document.getElementById('mediaFileName').textContent = res.filename;
       document.getElementById('mediaFileSize').textContent = `${(res.size_bytes / 1024).toFixed(1)} KB`;
@@ -1086,6 +1080,32 @@ document.addEventListener('DOMContentLoaded', () => {
     input.select();
     navigator.clipboard.writeText(input.value);
     showToast('URL copied to clipboard!');
+  });
+
+  document.getElementById('deleteMediaBtn')?.addEventListener('click', async () => {
+    const resultBox = document.getElementById('mediaUploadResult');
+    const filename = resultBox?.dataset.filename || document.getElementById('mediaFileName')?.textContent?.trim();
+    if (!filename) return;
+
+    const deleteBtn = document.getElementById('deleteMediaBtn');
+    deleteBtn.disabled = true;
+    deleteBtn.textContent = 'Deleting...';
+
+    try {
+      await apiRequest(`/api/v1/admin/upload/${encodeURIComponent(filename)}`, {
+        method: 'DELETE'
+      });
+      resultBox.style.display = 'none';
+      delete resultBox.dataset.filename;
+      document.getElementById('mediaUploadedImg').src = '';
+      document.getElementById('mediaUrlInput').value = '';
+      showToast('Uploaded image deleted.');
+    } catch (err) {
+      showToast(`Delete failed: ${err.message}`, 'error');
+    } finally {
+      deleteBtn.disabled = false;
+      deleteBtn.textContent = 'Delete';
+    }
   });
 
   // Check auth session on startup

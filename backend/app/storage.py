@@ -96,4 +96,36 @@ class StorageService:
         self.validate_pdf(file, content)
         return await self._persist_bytes(content, "application/pdf", file.filename or "resume.pdf", ".pdf", {"application/pdf": ".pdf"})
 
+    async def delete_file(self, filename: str) -> bool:
+        """Delete an uploaded file from Supabase Storage and/or local uploads directory."""
+        safe_name = Path(filename).name
+        if not safe_name or safe_name != filename or safe_name.startswith("."):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid filename."
+            )
+
+        deleted = False
+
+        if settings.SUPABASE_URL and settings.SUPABASE_KEY and settings.SUPABASE_BUCKET:
+            try:
+                delete_url = f"{settings.SUPABASE_URL.rstrip('/')}/storage/v1/object/{settings.SUPABASE_BUCKET}/{safe_name}"
+                headers = {
+                    "Authorization": f"Bearer {settings.SUPABASE_KEY}",
+                    "apikey": settings.SUPABASE_KEY,
+                }
+                async with httpx.AsyncClient(timeout=15.0) as client:
+                    resp = await client.delete(delete_url, headers=headers)
+                    if resp.status_code in (200, 204):
+                        deleted = True
+            except Exception as e:
+                print(f"[Supabase Storage Delete Exception]: {e}")
+
+        local_path = self.upload_dir / safe_name
+        if local_path.is_file():
+            local_path.unlink()
+            deleted = True
+
+        return deleted
+
 storage_service = StorageService()

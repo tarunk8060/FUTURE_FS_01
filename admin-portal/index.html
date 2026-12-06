@@ -45,10 +45,6 @@
           <span>Sign In to Dashboard</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
         </button>
-
-        <button type="button" id="fillDemoCredsBtn" class="btn btn-secondary" style="width:100%; justify-content:center; margin-top:10px; font-size:0.8rem;">
-          <span>Auto-Fill Admin Credentials</span>
-        </button>
       </form>
     </div>
   </div>
@@ -317,7 +313,8 @@
                   <div style="font-size:0.75rem; color:var(--text-muted);" id="mediaFileSize">0 KB</div>
                   <div style="display:flex; gap:8px; margin-top:8px;">
                     <input type="text" id="mediaUrlInput" readonly class="form-input" style="font-family:var(--font-mono); font-size:0.75rem; padding:6px 10px;">
-                    <button id="copyMediaUrlBtn" class="btn btn-secondary btn-sm">Copy URL</button>
+                    <button type="button" id="copyMediaUrlBtn" class="btn btn-secondary btn-sm">Copy URL</button>
+                    <button type="button" id="deleteMediaBtn" class="btn btn-danger btn-sm">Delete</button>
                   </div>
                 </div>
               </div>

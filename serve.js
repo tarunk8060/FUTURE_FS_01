@@ -20,13 +20,19 @@ const server = http.createServer((req, res) => {
   let cleanUrl = req.url.split('?')[0];
   if (cleanUrl === '/' || cleanUrl === '') {
     cleanUrl = '/index.html';
+  } else if (cleanUrl === '/admin' || cleanUrl === '/admin/') {
+    cleanUrl = '/admin-portal/index.html';
   }
 
   const safePath = path.normalize(decodeURIComponent(cleanUrl)).replace(/^(\.\.[\/\\])+/, '');
-  const filePath = path.join(__dirname, safePath);
+  let filePath = path.join(__dirname, safePath);
 
   fs.stat(filePath, (err, stats) => {
-    if (err || !stats.isFile()) {
+    if (!err && stats.isDirectory()) {
+      filePath = path.join(filePath, 'index.html');
+      stats = fs.existsSync(filePath) ? fs.statSync(filePath) : null;
+    }
+    if (err || !stats || !stats.isFile()) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=UTF-8' });
       res.end(`404 Not Found: ${cleanUrl}`);
       return;

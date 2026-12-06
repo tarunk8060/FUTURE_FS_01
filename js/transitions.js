@@ -845,7 +845,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if ((hostname === 'localhost' || hostname === '127.0.0.1') && port === '3000') {
         return `${protocol}//${hostname}:3001/`;
       }
-      return '/admin/';
+      if (port === '8000') {
+        return '/admin/';
+      }
+      return '/admin-portal/';
     }
 
     function showCheatBanner(adminUrl, openedWindow) {

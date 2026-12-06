@@ -39,12 +39,17 @@ class Settings(BaseSettings):
     # Persistent Local Storage fallback directory
     UPLOAD_DIR: Path = BASE_DIR / "uploads"
     MAX_UPLOAD_SIZE_BYTES: int = 5 * 1024 * 1024  # 5 MB
+    MAX_RESUME_SIZE_BYTES: int = 10 * 1024 * 1024  # 10 MB
     ALLOWED_IMAGE_TYPES: List[str] = [
         "image/jpeg",
         "image/png",
         "image/webp",
         "image/svg+xml",
         "image/gif"
+    ]
+    ALLOWED_RESUME_TYPES: List[str] = [
+        "application/pdf",
+        "application/x-pdf"
     ]
 
     # CORS Allowed Origins

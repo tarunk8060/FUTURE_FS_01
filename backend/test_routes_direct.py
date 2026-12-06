@@ -1,6 +1,6 @@
 from app.database import SessionLocal
-from app.routers import public, admin_auth, admin_projects, admin_skills, admin_stats
-from app.schemas import LoginRequest, ProjectCreate, ProjectUpdate, SkillCreate, SkillUpdate
+from app.routers import public, admin_auth, admin_projects, admin_skills, admin_stats, admin_resume
+from app.schemas import LoginRequest, ProjectCreate, ProjectUpdate, SkillCreate, SkillUpdate, ResumeUpdate
 from app.auth import get_current_admin
 from app.config import settings
 from fastapi.security import HTTPAuthorizationCredentials
@@ -119,6 +119,23 @@ def run_tests():
 
         admin_skills.delete_skill(skill_id=created_skill.id, db=db, current_admin=admin)
         print("✓ Deleted test skill successfully.", flush=True)
+
+        print("\n--- 10. Testing Resume Configuration ---", flush=True)
+        res_cfg = public.get_public_resume(db=db)
+        orig_url, orig_preview, orig_name = res_cfg.resume_url, res_cfg.preview_image_url, res_cfg.file_name
+        updated_res = admin_resume.update_resume_config(
+            payload=ResumeUpdate(resume_url="/uploads/test_resume.pdf", preview_image_url="", file_name="Test_Resume.pdf"),
+            db=db,
+            current_admin=admin
+        )
+        assert updated_res.resume_url == "/uploads/test_resume.pdf"
+        assert public.get_public_resume(db=db).file_name == "Test_Resume.pdf"
+        admin_resume.update_resume_config(
+            payload=ResumeUpdate(resume_url=orig_url, preview_image_url=orig_preview or "", file_name=orig_name),
+            db=db,
+            current_admin=admin
+        )
+        print("✓ Resume configuration read/update/restore verified.", flush=True)
 
         print("\n=======================================================", flush=True)
         print("🎉 ALL BACKEND BUSINESS LOGIC & DATA TESTS PASSED!", flush=True)

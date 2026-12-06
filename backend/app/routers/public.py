@@ -4,8 +4,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy import or_
 
 from app.database import get_db
-from app.models import Project, Skill
-from app.schemas import ProjectResponse, SkillResponse
+from app.models import Project, Skill, ResumeConfig
+from app.schemas import ProjectResponse, SkillResponse, ResumeResponse
 
 router = APIRouter(tags=["Public API"])
 
@@ -73,3 +73,22 @@ def get_published_skills(
 
     skills = query.order_by(Skill.category.asc(), Skill.display_order.asc(), Skill.name.asc()).all()
     return skills
+
+def get_or_create_resume_config(db: Session) -> ResumeConfig:
+    """Return the active resume configuration row, seeding the default if missing."""
+    resume = db.query(ResumeConfig).first()
+    if not resume:
+        resume = ResumeConfig(
+            resume_url="assets/Tarun_K_Resume.pdf",
+            preview_image_url="assets/resume_preview.png",
+            file_name="Tarun_K_Resume.pdf"
+        )
+        db.add(resume)
+        db.commit()
+        db.refresh(resume)
+    return resume
+
+@router.get("/resume", response_model=ResumeResponse)
+def get_public_resume(db: Session = Depends(get_db)):
+    """Public endpoint: Returns the active resume PDF URL and optional preview image URL."""
+    return get_or_create_resume_config(db)

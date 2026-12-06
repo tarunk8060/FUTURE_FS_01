@@ -140,3 +140,21 @@ class UploadResponse(BaseModel):
     filename: str
     content_type: str
     size_bytes: int
+
+# ---------------------------------------------------------
+# RESUME CONFIGURATION SCHEMAS
+# ---------------------------------------------------------
+class ResumeUpdate(BaseModel):
+    resume_url: Optional[str] = Field(None, min_length=1, max_length=1024)
+    preview_image_url: Optional[str] = Field(None, max_length=1024)
+    file_name: Optional[str] = Field(None, min_length=1, max_length=255)
+
+class ResumeResponse(BaseModel):
+    id: str
+    resume_url: str
+    preview_image_url: Optional[str] = None
+    file_name: str
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True

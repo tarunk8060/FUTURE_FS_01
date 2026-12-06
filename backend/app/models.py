@@ -53,3 +53,12 @@ class Skill(Base):
     display_order = Column(Integer, nullable=False, default=0, index=True)
     created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
     updated_at = Column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
+
+class ResumeConfig(Base):
+    __tablename__ = "resume_config"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    resume_url = Column(String(1024), nullable=False, default="assets/Tarun_K_Resume.pdf")
+    preview_image_url = Column(String(1024), nullable=True, default="assets/resume_preview.png")
+    file_name = Column(String(255), nullable=False, default="Tarun_K_Resume.pdf")
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)

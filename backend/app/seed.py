@@ -1,5 +1,5 @@
 from app.database import engine, Base, SessionLocal
-from app.models import AdminUser, Project, Skill
+from app.models import AdminUser, Project, Skill, ResumeConfig
 from app.auth import hash_password
 from app.config import settings
 
@@ -215,6 +215,16 @@ def seed_database():
                 print(f"[Seed] Seeding skill: {skill_data['name']}", flush=True)
                 sk = Skill(**skill_data)
                 session.add(sk)
+
+        # 4. Seed Default Resume Config
+        existing_resume = session.query(ResumeConfig).first()
+        if not existing_resume:
+            print("[Seed] Seeding default resume configuration", flush=True)
+            session.add(ResumeConfig(
+                resume_url="assets/Tarun_K_Resume.pdf",
+                preview_image_url="assets/resume_preview.png",
+                file_name="Tarun_K_Resume.pdf"
+            ))
 
         session.commit()
         print("[Seed] Database initialization and seeding complete!", flush=True)

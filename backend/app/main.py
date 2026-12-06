@@ -12,7 +12,8 @@ from app.routers import (
     admin_projects,
     admin_skills,
     admin_stats,
-    admin_upload
+    admin_upload,
+    admin_resume
 )
 
 @asynccontextmanager
@@ -55,6 +56,7 @@ app.include_router(admin_projects.router, prefix=API_PREFIX)
 app.include_router(admin_skills.router, prefix=API_PREFIX)
 app.include_router(admin_stats.router, prefix=API_PREFIX)
 app.include_router(admin_upload.router, prefix=API_PREFIX)
+app.include_router(admin_resume.router, prefix=API_PREFIX)
 
 # Also mount admin portal static build/files at /admin if present
 admin_portal_dir = Path(__file__).resolve().parent.parent.parent / "admin-portal"
@@ -70,6 +72,7 @@ def root():
         "api_v1": {
             "health": f"{API_PREFIX}/health",
             "projects": f"{API_PREFIX}/projects",
-            "skills": f"{API_PREFIX}/skills"
+            "skills": f"{API_PREFIX}/skills",
+            "resume": f"{API_PREFIX}/resume"
         }
     }

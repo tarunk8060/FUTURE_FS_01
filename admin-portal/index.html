@@ -88,6 +88,11 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
           <span class="nav-text">Media Storage</span>
         </button>
+
+        <button class="nav-item" data-view="resume">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          <span class="nav-text">Resume</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -189,6 +194,10 @@
               <button id="quickAddSkillBtn" class="btn btn-secondary">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 <span>Add New Skill</span>
+              </button>
+              <button id="quickChangeResumeBtn" class="btn btn-secondary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                <span>Change Resume</span>
               </button>
             </div>
           </div>
@@ -311,6 +320,65 @@
                     <button id="copyMediaUrlBtn" class="btn btn-secondary btn-sm">Copy URL</button>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 5: RESUME MANAGEMENT
+             ================================================================== -->
+        <section id="viewResume" class="view-panel" style="display:none;">
+          <div style="display:grid; grid-template-columns:minmax(320px, 1.15fr) minmax(280px, 0.85fr); gap:24px; align-items:start;">
+            <div class="table-container" style="padding:28px;">
+              <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:6px;">Resume PDF Management</h3>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:20px;">Upload a new PDF resume or customize the active resume URL displayed on your public portfolio.</p>
+
+              <div class="image-upload-zone" id="resumeDropzone" style="padding:32px 20px; margin-bottom:24px;">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="var(--accent-purple)" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M12 18v-6"></path><path d="M9 15l3-3 3 3"></path></svg>
+                <div style="font-weight:600; font-size:0.95rem;">Drag &amp; drop a new Resume PDF, or click to upload</div>
+                <div style="font-size:0.78rem; color:var(--text-muted);">Supports PDF files up to 10 MB — updates your Home page automatically</div>
+                <input type="file" id="resumeFileInput" accept=".pdf,application/pdf" style="display:none;">
+              </div>
+
+              <form id="resumeForm">
+                <div class="form-group" style="margin-bottom:14px;">
+                  <label class="form-label" for="resumeFileNameInput">Display File Name</label>
+                  <input type="text" id="resumeFileNameInput" class="form-input" placeholder="Tarun_K_Resume.pdf" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom:14px;">
+                  <label class="form-label" for="resumeUrlInput">Active Resume PDF URL</label>
+                  <div style="display:flex; gap:8px;">
+                    <input type="text" id="resumeUrlInput" class="form-input" placeholder="assets/Tarun_K_Resume.pdf" required style="font-family:var(--font-mono); font-size:0.8rem;">
+                    <a id="openCurrentResumeLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="white-space:nowrap;">Open PDF</a>
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:20px;">
+                  <label class="form-label" for="resumePreviewUrlInput">Custom Preview Image URL (Optional)</label>
+                  <div style="display:flex; gap:8px;">
+                    <input type="text" id="resumePreviewUrlInput" class="form-input" placeholder="Leave blank to preview the PDF directly" style="font-family:var(--font-mono); font-size:0.8rem;">
+                    <button type="button" id="uploadResumePreviewBtn" class="btn btn-secondary btn-sm" style="white-space:nowrap;">Upload Image</button>
+                    <input type="file" id="resumePreviewFileInput" accept="image/*" style="display:none;">
+                  </div>
+                  <div style="font-size:0.75rem; color:var(--text-muted); margin-top:6px;">When blank, the portfolio automatically embeds a live preview of your uploaded PDF.</div>
+                </div>
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <button type="submit" id="saveResumeBtn" class="btn btn-primary">Save Resume Settings</button>
+                  <button type="button" id="resetResumeBtn" class="btn btn-secondary">Reset to Default</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="table-container" style="padding:24px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h4 style="font-size:0.95rem; font-weight:700;">Live Portfolio Preview</h4>
+                <span id="resumeLastUpdated" style="font-size:0.75rem; color:var(--text-muted);">—</span>
+              </div>
+              <div id="resumeLivePreviewContainer" style="height:400px; border-radius:var(--radius-md); overflow:hidden; border:1px solid var(--border-subtle); background:var(--bg-input); display:flex; align-items:center; justify-content:center;">
+                <span style="color:var(--text-muted); font-size:0.85rem;">Loading resume preview...</span>
               </div>
             </div>
           </div>

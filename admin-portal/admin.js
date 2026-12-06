@@ -182,14 +182,16 @@ function switchView(viewName) {
     dashboard: document.getElementById('viewDashboard'),
     projects: document.getElementById('viewProjects'),
     skills: document.getElementById('viewSkills'),
-    media: document.getElementById('viewMedia')
+    media: document.getElementById('viewMedia'),
+    resume: document.getElementById('viewResume')
   };
 
   const titles = {
     dashboard: 'Executive Dashboard',
     projects: 'Project Management',
     skills: 'Technical Skills Management',
-    media: 'Persistent Media Object Storage'
+    media: 'Persistent Media Object Storage',
+    resume: 'Resume PDF Management'
   };
 
   Object.keys(views).forEach(k => {
@@ -203,6 +205,7 @@ function switchView(viewName) {
   if (viewName === 'dashboard') loadDashboardData();
   if (viewName === 'projects') loadProjects();
   if (viewName === 'skills') loadSkills();
+  if (viewName === 'resume') loadResumeConfig();
 }
 
 // -----------------------------------------------------------------------------
@@ -714,6 +717,151 @@ async function handleMediaUpload(file, onSuccess) {
 }
 
 // -----------------------------------------------------------------------------
+// 11B. RESUME MANAGEMENT
+// -----------------------------------------------------------------------------
+function resolvePortfolioAssetUrl(url) {
+  if (!url) return '';
+  if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  if (url.startsWith('/uploads/')) return `${API_BASE}${url}`;
+  if (window.location.port === '3001') {
+    return `http://localhost:3000/${url.replace(/^\/+/, '')}`;
+  }
+  return url;
+}
+
+function populateResumeView(cfg) {
+  if (!cfg) return;
+  document.getElementById('resumeFileNameInput').value = cfg.file_name || '';
+  document.getElementById('resumeUrlInput').value = cfg.resume_url || '';
+  document.getElementById('resumePreviewUrlInput').value = cfg.preview_image_url || '';
+
+  const openLink = document.getElementById('openCurrentResumeLink');
+  if (openLink) {
+    openLink.href = resolvePortfolioAssetUrl(cfg.resume_url);
+  }
+
+  const updatedEl = document.getElementById('resumeLastUpdated');
+  if (updatedEl && cfg.updated_at) {
+    updatedEl.textContent = `Updated ${new Date(cfg.updated_at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
+  }
+
+  renderResumePreview(cfg);
+}
+
+function renderResumePreview(cfg) {
+  const container = document.getElementById('resumeLivePreviewContainer');
+  if (!container) return;
+
+  const resolvedPdf = resolvePortfolioAssetUrl(cfg.resume_url);
+  const resolvedPreview = resolvePortfolioAssetUrl(cfg.preview_image_url);
+
+  if (resolvedPreview) {
+    container.innerHTML = `<img src="${escapeHtml(resolvedPreview)}" alt="Resume Preview" style="width:100%; height:100%; object-fit:cover; object-position:top center;">`;
+  } else if (resolvedPdf) {
+    container.innerHTML = `<iframe src="${escapeHtml(resolvedPdf)}#toolbar=0&navpanes=0&scrollbar=0&view=FitH" title="Resume PDF Preview" style="width:100%; height:100%; border:0; background:#fff;"></iframe>`;
+  } else {
+    container.innerHTML = '<span style="color:var(--text-muted); font-size:0.85rem;">No resume configured.</span>';
+  }
+}
+
+async function loadResumeConfig() {
+  try {
+    const cfg = await apiRequest('/api/v1/admin/resume');
+    populateResumeView(cfg);
+  } catch (err) {
+    showToast(`Failed to load resume config: ${err.message}`, 'error');
+  }
+}
+
+async function handleResumePdfUpload(file) {
+  const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+  if (!isPdf) {
+    showToast('Please select a PDF file (.pdf).', 'error');
+    return;
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    showToast('PDF file size exceeds 10MB limit.', 'error');
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    showToast('Uploading new resume PDF...', 'success');
+    const cfg = await apiRequest('/api/v1/admin/resume/upload', {
+      method: 'POST',
+      body: formData
+    });
+    populateResumeView(cfg);
+    showToast('Resume updated and published to portfolio!');
+  } catch (err) {
+    showToast(`Resume upload failed: ${err.message}`, 'error');
+  }
+}
+
+async function handleResumeFormSubmit(e) {
+  e.preventDefault();
+  const saveBtn = document.getElementById('saveResumeBtn');
+  saveBtn.disabled = true;
+
+  try {
+    const cfg = await apiRequest('/api/v1/admin/resume', {
+      method: 'PUT',
+      body: JSON.stringify({
+        file_name: document.getElementById('resumeFileNameInput').value.trim(),
+        resume_url: document.getElementById('resumeUrlInput').value.trim(),
+        preview_image_url: document.getElementById('resumePreviewUrlInput').value.trim()
+      })
+    });
+    populateResumeView(cfg);
+    showToast('Resume settings saved!');
+  } catch (err) {
+    showToast(`Failed to save resume settings: ${err.message}`, 'error');
+  } finally {
+    saveBtn.disabled = false;
+  }
+}
+
+async function handleResumeReset() {
+  try {
+    const cfg = await apiRequest('/api/v1/admin/resume/reset', { method: 'POST' });
+    populateResumeView(cfg);
+    showToast('Resume reset to default.');
+  } catch (err) {
+    showToast(`Reset failed: ${err.message}`, 'error');
+  }
+}
+
+function bindDropzone(dropzoneId, inputId, onFile) {
+  const dropzone = document.getElementById(dropzoneId);
+  const fileInput = document.getElementById(inputId);
+  if (!dropzone || !fileInput) return;
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.style.borderColor = 'var(--accent-purple)';
+  });
+  dropzone.addEventListener('dragleave', () => {
+    dropzone.style.borderColor = 'var(--border-subtle)';
+  });
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.style.borderColor = 'var(--border-subtle)';
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      onFile(e.dataTransfer.files[0]);
+    }
+  });
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) {
+      onFile(e.target.files[0]);
+      fileInput.value = '';
+    }
+  });
+}
+
+// -----------------------------------------------------------------------------
 // 12. MODAL CONTROLS & UTILITIES
 // -----------------------------------------------------------------------------
 function openModal(modalId) {
@@ -779,6 +927,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('quickAddSkillBtn')?.addEventListener('click', () => {
     switchView('skills');
     openNewSkillModal();
+  });
+  document.getElementById('quickChangeResumeBtn')?.addEventListener('click', () => {
+    switchView('resume');
   });
   document.getElementById('openNewProjectModalBtn')?.addEventListener('click', openNewProjectModal);
   document.getElementById('openNewSkillModalBtn')?.addEventListener('click', openNewSkillModal);
@@ -877,27 +1028,27 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Media Tab Dropzone
-  const mediaDropzone = document.getElementById('mediaDropzone');
-  const mediaFileInput = document.getElementById('mediaFileInput');
-  if (mediaDropzone && mediaFileInput) {
-    mediaDropzone.addEventListener('click', () => mediaFileInput.click());
-    mediaDropzone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      mediaDropzone.style.borderColor = 'var(--accent-purple)';
-    });
-    mediaDropzone.addEventListener('dragleave', () => {
-      mediaDropzone.style.borderColor = 'var(--border-subtle)';
-    });
-    mediaDropzone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      mediaDropzone.style.borderColor = 'var(--border-subtle)';
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        uploadToMediaTab(e.dataTransfer.files[0]);
-      }
-    });
-    mediaFileInput.addEventListener('change', (e) => {
+  bindDropzone('mediaDropzone', 'mediaFileInput', uploadToMediaTab);
+
+  // Resume Tab Dropzone & Form Controls
+  bindDropzone('resumeDropzone', 'resumeFileInput', handleResumePdfUpload);
+  document.getElementById('resumeForm')?.addEventListener('submit', handleResumeFormSubmit);
+  document.getElementById('resetResumeBtn')?.addEventListener('click', handleResumeReset);
+
+  const resumePreviewBtn = document.getElementById('uploadResumePreviewBtn');
+  const resumePreviewFile = document.getElementById('resumePreviewFileInput');
+  if (resumePreviewBtn && resumePreviewFile) {
+    resumePreviewBtn.addEventListener('click', () => resumePreviewFile.click());
+    resumePreviewFile.addEventListener('change', (e) => {
       if (e.target.files && e.target.files[0]) {
-        uploadToMediaTab(e.target.files[0]);
+        handleMediaUpload(e.target.files[0], (res) => {
+          document.getElementById('resumePreviewUrlInput').value = res.url;
+          renderResumePreview({
+            resume_url: document.getElementById('resumeUrlInput').value,
+            preview_image_url: res.url
+          });
+        });
+        resumePreviewFile.value = '';
       }
     });
   }

@@ -67,6 +67,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function finishIntro() {
       sessionStorage.setItem('tarun_intro_seen', 'true');
+      if (document.activeElement && introScreen.contains(document.activeElement) && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
       introScreen.classList.add('intro-fade-out');
       setTimeout(() => {
         introScreen.classList.add('hide-intro');
@@ -753,6 +756,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initialize Contact form if on contact page
     if (typeof window.initExpertiseBehaviors === 'function') { window.initExpertiseBehaviors(); }
 
+    if (typeof window.initResumeBehaviors === 'function') { window.initResumeBehaviors(); }
+
     if (typeof window.initContactBehaviors === 'function') {
       window.initContactBehaviors();
     }
@@ -824,6 +829,117 @@ document.addEventListener('DOMContentLoaded', () => {
 
     animate();
   }
+
+  // --- 7. Secret GTA-Style Cheat Code Listener for Admin Portal ---
+  function initCheatCodePortal() {
+    if (window.__cheatCodePortalBound) return;
+    window.__cheatCodePortalBound = true;
+
+    const CHEAT_CODE = 'opensesame';
+    const RESET_TIMEOUT_MS = 5000;
+    let buffer = '';
+    let lastKeyTime = 0;
+
+    function getAdminUrl() {
+      const { protocol, hostname, port } = window.location;
+      if ((hostname === 'localhost' || hostname === '127.0.0.1') && port === '3000') {
+        return `${protocol}//${hostname}:3001/`;
+      }
+      return '/admin/';
+    }
+
+    function showCheatBanner(adminUrl, openedWindow) {
+      const existing = document.getElementById('cheatActivatedHud');
+      if (existing) existing.remove();
+
+      const banner = document.createElement('div');
+      banner.id = 'cheatActivatedHud';
+      banner.setAttribute('role', 'status');
+      banner.style.cssText = [
+        'position:fixed',
+        'top:20px',
+        'left:20px',
+        'z-index:99999',
+        'background:rgba(10,12,18,0.94)',
+        'color:#f8fafc',
+        'border:1px solid rgba(16,185,129,0.55)',
+        'border-left:4px solid #10b981',
+        'border-radius:8px',
+        'padding:12px 16px',
+        'font-family:"JetBrains Mono","Plus Jakarta Sans",monospace',
+        'font-size:12px',
+        'letter-spacing:0.06em',
+        'box-shadow:0 16px 40px rgba(0,0,0,0.55)',
+        'backdrop-filter:blur(10px)',
+        'display:flex',
+        'flex-direction:column',
+        'gap:4px',
+        'transition:opacity 0.25s ease'
+      ].join(';');
+
+      const title = document.createElement('div');
+      title.style.cssText = 'color:#10b981;font-weight:700;text-transform:uppercase;';
+      title.textContent = 'Cheat Activated';
+
+      const sub = document.createElement('div');
+      sub.style.cssText = 'color:#cbd5e1;font-size:11px;display:flex;gap:8px;align-items:center;';
+      const msg = document.createElement('span');
+      msg.textContent = 'Opening Admin Portal in new tab...';
+      const link = document.createElement('a');
+      link.href = adminUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Open';
+      link.style.cssText = 'color:#a855f7;text-decoration:underline;font-weight:600;';
+      sub.appendChild(msg);
+      sub.appendChild(link);
+
+      banner.appendChild(title);
+      banner.appendChild(sub);
+      document.body.appendChild(banner);
+
+      setTimeout(() => {
+        banner.style.opacity = '0';
+        setTimeout(() => banner.remove(), 300);
+      }, openedWindow ? 2200 : 3500);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const target = e.target;
+      const tag = target && target.tagName ? target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable)) {
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        buffer = '';
+        return;
+      }
+
+      if (!e.key || e.key.length !== 1) return;
+
+      const now = Date.now();
+      if (now - lastKeyTime > RESET_TIMEOUT_MS) {
+        buffer = '';
+      }
+      lastKeyTime = now;
+
+      buffer = (buffer + e.key.toLowerCase()).slice(-CHEAT_CODE.length);
+      if (buffer === CHEAT_CODE) {
+        buffer = '';
+        const adminUrl = getAdminUrl();
+        const win = window.open(adminUrl, '_blank');
+        if (win) {
+          try { win.opener = null; } catch (_) {}
+        }
+        showCheatBanner(adminUrl, Boolean(win));
+      }
+    }, true);
+  }
+
+  initCheatCodePortal();
 
   // Initial execution of ShapeGrid if canvas present on initial load
   const homeCanvas = document.getElementById('shapegrid-canvas');

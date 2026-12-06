@@ -1,14 +1,24 @@
+from urllib.parse import urlparse, parse_qsl, urlencode, urlunparse
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 from app.config import settings
 
-db_url = settings.DATABASE_URL
+def _normalize_db_url(raw_url: str) -> str:
+    """Normalize PostgreSQL scheme and strip non-libpq query params (e.g. supa, pgbouncer)."""
+    url = raw_url.strip()
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql://", 1)
+    elif url.startswith("postgresql+asyncpg://"):
+        url = url.replace("postgresql+asyncpg://", "postgresql://", 1)
 
-# Normalize standard PostgreSQL URI
-if db_url.startswith("postgres://"):
-    db_url = db_url.replace("postgres://", "postgresql://", 1)
-elif db_url.startswith("postgresql+asyncpg://"):
-    db_url = db_url.replace("postgresql+asyncpg://", "postgresql://", 1)
+    if url.startswith("postgresql://"):
+        parsed = urlparse(url)
+        allowed_params = {"sslmode", "sslrootcert", "connect_timeout", "application_name"}
+        filtered_q = [(k, v) for k, v in parse_qsl(parsed.query) if k.lower() in allowed_params]
+        url = urlunparse(parsed._replace(query=urlencode(filtered_q)))
+    return url
+
+db_url = _normalize_db_url(settings.DATABASE_URL)
 
 connect_args = {}
 if "sqlite" in db_url:

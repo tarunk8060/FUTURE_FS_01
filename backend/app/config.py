@@ -25,8 +25,14 @@ class Settings(BaseSettings):
             )
         if not self.SUPABASE_URL:
             self.SUPABASE_URL = os.environ.get("NEXT_PUBLIC_SUPABASE_URL", "")
+            if not self.SUPABASE_URL and os.environ.get("SUPABASE_PROJECT_REF"):
+                self.SUPABASE_URL = f"https://{os.environ['SUPABASE_PROJECT_REF'].strip()}.supabase.co"
         if not self.SUPABASE_KEY:
-            self.SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+            self.SUPABASE_KEY = (
+                os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+                or os.environ.get("NEXT_PUBLIC_SUPABASE_ANON_KEY")
+                or ""
+            )
 
         is_vercel = bool(os.environ.get("VERCEL"))
         if is_vercel:

@@ -7,6 +7,8 @@ db_url = settings.DATABASE_URL
 # Normalize standard PostgreSQL URI
 if db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql://", 1)
+elif db_url.startswith("postgresql+asyncpg://"):
+    db_url = db_url.replace("postgresql+asyncpg://", "postgresql://", 1)
 
 connect_args = {}
 if "sqlite" in db_url:

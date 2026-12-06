@@ -18,7 +18,7 @@ function initResumeBehaviors() {
     return url;
   };
 
-  fetch(`${API_URL}/api/v1/resume`)
+  fetch(`${API_URL}/api/v1/resume`, { cache: 'no-store' })
     .then((res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.json();

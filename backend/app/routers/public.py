@@ -1,8 +1,10 @@
+import os
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
 
+from app.config import settings
 from app.database import get_db
 from app.models import Project, Skill, ResumeConfig
 from app.schemas import ProjectResponse, SkillResponse, ResumeResponse
@@ -12,7 +14,14 @@ router = APIRouter(tags=["Public API"])
 @router.get("/health")
 def health_check():
     """Health check endpoint for monitoring."""
-    return {"status": "healthy", "service": "portfolio-api", "version": "1.0.0"}
+    is_ephemeral = bool(os.environ.get("VERCEL")) and "sqlite" in settings.DATABASE_URL
+    return {
+        "status": "healthy",
+        "service": "portfolio-api",
+        "version": "1.0.0",
+        "database": "sqlite" if "sqlite" in settings.DATABASE_URL else "postgresql",
+        "ephemeral": is_ephemeral,
+    }
 
 @router.get("/projects", response_model=List[ProjectResponse])
 def get_published_projects(

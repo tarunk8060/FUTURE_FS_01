@@ -41,9 +41,9 @@ async function apiRequest(endpoint, options = {}) {
     headers['Content-Type'] = 'application/json';
   }
 
-  const response = await fetch(url, { ...options, headers });
+  const response = await fetch(url, { cache: 'no-store', ...options, headers });
 
-  if (response.status === 401) {
+  if (response.status === 401 && !endpoint.startsWith('/api/v1/auth/')) {
     // Token expired or invalid
     logout();
     throw new Error('Your session has expired. Please sign in again.');
@@ -166,6 +166,25 @@ function showAppLayout() {
     document.getElementById('userNameDisplay').textContent = state.user.full_name || 'Tarun K';
     document.getElementById('userEmailDisplay').textContent = state.user.email || 'admin@tarunk.dev';
   }
+
+  checkBackendPersistenceMode();
+}
+
+async function checkBackendPersistenceMode() {
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/health`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const health = await res.json();
+    const statusText = document.getElementById('apiStatusText');
+    if (health.ephemeral && statusText) {
+      statusText.textContent = 'Temp DB (Set DATABASE_URL)';
+      statusText.style.color = 'var(--accent-amber)';
+      if (!sessionStorage.getItem('warned_ephemeral_db')) {
+        sessionStorage.setItem('warned_ephemeral_db', '1');
+        showToast('Temporary /tmp DB active on Vercel. Add Supabase DATABASE_URL in Vercel Env Vars so changes persist.', 'error');
+      }
+    }
+  } catch (_) {}
 }
 
 // -----------------------------------------------------------------------------

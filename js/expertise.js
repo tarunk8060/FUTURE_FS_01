@@ -12,7 +12,7 @@ function initExpertiseBehaviors() {
   if (!groupsContainer) return;
 
   // Attempt to fetch dynamic published skills from CMS backend
-  fetch(`${API_URL}/api/v1/skills`)
+  fetch(`${API_URL}/api/v1/skills`, { cache: 'no-store' })
     .then(res => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.json();

@@ -72,6 +72,11 @@ def get_current_admin(
         )
 
     user = db.query(AdminUser).filter(AdminUser.id == user_id, AdminUser.is_active == True).first()
+    if user is None and payload.get("email"):
+        user = db.query(AdminUser).filter(
+            AdminUser.email == str(payload.get("email")).lower().strip(),
+            AdminUser.is_active == True
+        ).first()
 
     if user is None:
         raise HTTPException(

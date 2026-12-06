@@ -246,7 +246,7 @@ function initProjectBehaviors() {
   // ---------------------------------------------------------------------------
   const projectsGrid = document.querySelector('.projects-grid');
   if (projectsGrid) {
-    fetch(`${API_URL}/api/v1/projects`)
+    fetch(`${API_URL}/api/v1/projects`, { cache: 'no-store' })
       .then(res => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();

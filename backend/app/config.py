@@ -17,10 +17,21 @@ class Settings(BaseSettings):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        if not self.DATABASE_URL:
+            self.DATABASE_URL = (
+                os.environ.get("POSTGRES_URL")
+                or os.environ.get("POSTGRES_URL_NON_POOLING")
+                or ""
+            )
+        if not self.SUPABASE_URL:
+            self.SUPABASE_URL = os.environ.get("NEXT_PUBLIC_SUPABASE_URL", "")
+        if not self.SUPABASE_KEY:
+            self.SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+
         is_vercel = bool(os.environ.get("VERCEL"))
         if is_vercel:
             self.UPLOAD_DIR = Path("/tmp/uploads")
-            if not self.DATABASE_URL or "./portfolio.db" in self.DATABASE_URL or "sqlite" in self.DATABASE_URL and "/tmp/" not in self.DATABASE_URL:
+            if not self.DATABASE_URL or "./portfolio.db" in self.DATABASE_URL or ("sqlite" in self.DATABASE_URL and "/tmp/" not in self.DATABASE_URL):
                 self.DATABASE_URL = "sqlite:////tmp/portfolio.db"
         elif not self.DATABASE_URL or "./portfolio.db" in self.DATABASE_URL:
             db_path = (BASE_DIR / "portfolio.db").as_posix()

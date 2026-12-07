@@ -258,10 +258,10 @@
   }
 
   body.page-projects .pill-nav__row.active {
-    background: linear-gradient(135deg, #6b21a8 0%, #4c1d95 100%) !important;
-    border: 1px solid rgba(126, 34, 206, 0.65) !important;
+    background: linear-gradient(135deg, #9333ea 0%, #6b21a8 100%) !important;
+    border: 1px solid rgba(168, 85, 247, 0.6) !important;
     color: #ffffff !important;
-    box-shadow: 0 4px 16px rgba(107, 33, 168, 0.42);
+    box-shadow: 0 4px 16px rgba(168, 85, 247, 0.32);
   }
   body.page-projects .pill-nav__row.active span {
     color: #ffffff !important;
@@ -278,10 +278,10 @@
   }
 
   body.page-contact .pill-nav__row.active {
-    background: linear-gradient(135deg, #1e3a6b 0%, #112344 100%) !important;
-    border: 1px solid rgba(49, 81, 125, 0.65) !important;
+    background: linear-gradient(135deg, #31517d 0%, #1d2f4a 100%) !important;
+    border: 1px solid rgba(107, 147, 200, 0.55) !important;
     color: #ffffff !important;
-    box-shadow: 0 4px 16px rgba(30, 58, 107, 0.42);
+    box-shadow: 0 4px 16px rgba(49, 81, 125, 0.38);
   }
   body.page-contact .pill-nav__row.active span {
     color: #ffffff !important;
@@ -297,11 +297,11 @@
   }
 
   body.page-projects .pill-nav {
-    border: 1px solid rgba(126, 34, 206, 0.42);
+    border: 1px solid rgba(168, 85, 247, 0.34);
   }
   body.page-projects .pill-nav__mark {
-    background: rgba(107, 33, 168, 0.35);
-    color: #A855F7;
+    background: rgba(168, 85, 247, 0.25);
+    color: #a855f7;
   }
 
   body.page-expertise .pill-nav {
@@ -313,10 +313,10 @@
   }
 
   body.page-contact .pill-nav {
-    border: 1px solid rgba(49, 81, 125, 0.45);
+    border: 1px solid rgba(107, 147, 200, 0.34);
   }
   body.page-contact .pill-nav__mark {
-    background: rgba(30, 58, 107, 0.38);
-    color: #608EC9;
+    background: rgba(49, 81, 125, 0.32);
+    color: #7fa8dc;
   }
 }

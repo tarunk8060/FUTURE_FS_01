@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // --- 1. Welcome Intro: "Welcome to my portfolio." ---
+  // --- 1. Welcome Intro: "TARUN.K" ---
   if (introScreen) {
     const urlParams = new URLSearchParams(window.location.search);
     const forceIntro = urlParams.has('intro') || urlParams.has('replay');
@@ -27,28 +27,22 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => { progressBar.style.width = '100%'; }, 50);
       }
 
-      // Step 1: Reveal "Welcome to my portfolio." at 350ms (relaxed readable duration ~1.85s)
+      // Reveal "TARUN.K" + "DESIGN. DEVELOP. DEPLOY." directly with slide-up & fade-in
       setTimeout(() => {
-        introScreen.classList.add('intro-active-1');
-      }, 350);
-
-      // Step 2: Reveal "TARUN.K" + "DESIGN. DEVELOP. DEPLOY." at 2200ms (held for ~2.0s)
-      setTimeout(() => {
-        introScreen.classList.remove('intro-active-1');
         introScreen.classList.add('intro-active-2');
-      }, 2200);
+      }, 250);
 
-      // Step 3: Smooth dissolve into homepage at 4200ms
+      // Smooth dissolve into homepage at 2400ms
       setTimeout(() => {
         finishIntro();
-      }, 4200);
+      }, 2400);
 
       // Absolute safety failsafe: ensure intro NEVER blocks the page under any circumstance
       setTimeout(() => {
         if (!introScreen.classList.contains('hide-intro')) {
           finishIntro();
         }
-      }, 5400);
+      }, 3600);
 
       // Skip handlers
       if (skipBtn) {
@@ -98,7 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const filename = cleanPath.split('/').pop() || 'index.html';
 
     if (!filename || filename === 'index.html' || filename === '') {
-      return { text: 'HELLO.', isHome: true };
+      return { text: 'HOME.', isHome: true };
     } else if (filename.includes('project')) {
       return { text: 'PROJECTS.', isHome: false };
     } else if (filename.includes('expert')) {
@@ -110,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const fallback = filename.replace(/\.html$/i, '').toUpperCase();
-    return { text: fallback ? `${fallback}.` : 'HELLO.', isHome: false };
+    return { text: fallback ? `${fallback}.` : 'HOME.', isHome: false };
   }
 
   function updateNavActiveStates(targetUrl) {

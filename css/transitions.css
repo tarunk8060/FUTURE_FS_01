@@ -56,13 +56,13 @@
   text-shadow: 0 0 45px rgba(255, 255, 255, 0.7), 0 0 80px rgba(255, 255, 255, 0.3);
 }
 
-/* Stage 2: "TARUN.K" + "DESIGN. DEVELOP. DEPLOY." */
+/* Brand Reveal: "TARUN.K" + "DESIGN. DEVELOP. DEPLOY." */
 .intro-stage-2 {
   position: absolute;
   width: 100%;
   opacity: 0;
-  transform: scale(0.92);
-  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(18px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -87,10 +87,11 @@
 .intro-tagline {
   font-family: 'Inter', sans-serif;
   font-size: clamp(0.95rem, 2vw, 1.35rem);
-  letter-spacing: 0.42em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: #e4e4e7;
   font-weight: 500;
+  transition: letter-spacing 0.8s ease;
 }
 
 /* Progress Bar at the bottom */
@@ -107,7 +108,7 @@
   width: 0%;
   height: 100%;
   background: #ffffff;
-  transition: width 4.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: width 2.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Skip Button */
@@ -150,7 +151,11 @@
 
 .intro-active-2 .intro-stage-2 {
   opacity: 1;
-  transform: scale(1);
+  transform: translateY(0);
+}
+
+.intro-active-2 .intro-tagline {
+  letter-spacing: 0.42em;
 }
 
 .intro-fade-out {

@@ -208,7 +208,7 @@ body.page-contact {
   transition: border-color 0.3s ease, color 0.3s ease;
 }
 
-/* Shared Desktop & Tablet Navigation: ReactBits Ember PillNav (#ff5a1f) */
+/* Shared Desktop & Tablet Navigation: ReactBits PillNav with Section Colors */
 .ember-desktop-nav {
   --pn-h: 44px;
   --pn-pad: 4px;
@@ -231,7 +231,9 @@ body.page-contact {
   --pn-strong: #f4f4f5;
   --pn-pill: #ff5a1f;
   --pn-pill-ink: #ffffff;
-  --pn-dot: #ff5a1f;
+  --pn-dot: #ffffff;
+  --pn-dot-lit: #090a0f;
+  --pn-focus: rgba(255, 255, 255, 0.8);
   --pn-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px -6px rgba(0, 0, 0, 0.45);
 
   position: relative;
@@ -242,6 +244,60 @@ body.page-contact {
   line-height: 1;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Section-specific colors per nav item (matching each page theme) */
+/* 1. Home — Technical White / Monochrome */
+.ember-desktop-nav__slot:nth-child(1) {
+  --pn-pill: linear-gradient(135deg, #ffffff 0%, #eaeaea 100%);
+  --pn-pill-ink: #090a0f;
+  --pn-focus: rgba(255, 255, 255, 0.85);
+}
+
+/* 2. Projects — Electric Violet */
+.ember-desktop-nav__slot:nth-child(2) {
+  --pn-pill: linear-gradient(135deg, #a445f5 0%, #8b20d9 100%);
+  --pn-pill-ink: #ffffff;
+  --pn-focus: rgba(164, 69, 245, 0.85);
+}
+
+/* 3. My Expertise — High-Voltage Orange */
+.ember-desktop-nav__slot:nth-child(3) {
+  --pn-pill: linear-gradient(135deg, #ff6b2b 0%, #ea580c 100%);
+  --pn-pill-ink: #ffffff;
+  --pn-focus: rgba(255, 107, 43, 0.85);
+}
+
+/* 4. Contact — Electric Blue */
+.ember-desktop-nav__slot:nth-child(4) {
+  --pn-pill: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  --pn-pill-ink: #ffffff;
+  --pn-focus: rgba(59, 130, 246, 0.85);
+}
+
+/* Active page dot & glass rim accent matching the active section */
+body.page-home .ember-desktop-nav {
+  --pn-dot: #ffffff;
+  --pn-dot-lit: #090a0f;
+  --pn-edge: rgba(255, 255, 255, 0.16);
+}
+
+body.page-projects .ember-desktop-nav {
+  --pn-dot: #c084fc;
+  --pn-dot-lit: #ffffff;
+  --pn-edge: rgba(164, 69, 245, 0.3);
+}
+
+body.page-expertise .ember-desktop-nav {
+  --pn-dot: #ff6b2b;
+  --pn-dot-lit: #ffffff;
+  --pn-edge: rgba(255, 107, 43, 0.3);
+}
+
+body.page-contact .ember-desktop-nav {
+  --pn-dot: #60a5fa;
+  --pn-dot-lit: #ffffff;
+  --pn-edge: rgba(59, 130, 246, 0.3);
 }
 
 .ember-desktop-nav__bar {
@@ -312,7 +368,7 @@ body.page-contact {
 }
 
 .ember-desktop-nav__item:focus-visible {
-  outline: 2px solid rgba(255, 90, 31, 0.75);
+  outline: 2px solid var(--pn-focus, rgba(255, 90, 31, 0.75));
   outline-offset: 2px;
 }
 
@@ -387,7 +443,7 @@ body.page-contact {
 }
 
 .ember-desktop-nav[data-dot-lit] .ember-desktop-nav__dot {
-  background: var(--pn-pill-ink);
+  background: var(--pn-dot-lit, var(--pn-pill-ink));
 }
 
 /* Reduced motion preference */

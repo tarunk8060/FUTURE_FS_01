@@ -111,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const targetPath = targetUrl.split(/[?#]/)[0].split('/').pop() || 'index.html';
     const isTargetHome = targetPath === 'index.html' || targetPath === '';
 
-    document.querySelectorAll('.nav-link, .mobile-nav-item, .pill-nav__row, .pill-nav__item').forEach(link => {
+    document.querySelectorAll('.nav-link, .ember-desktop-nav__item, .mobile-nav-item, .pill-nav__row, .pill-nav__item').forEach(link => {
       const href = link.getAttribute('href');
       if (!href) return;
       const linkPath = href.split(/[?#]/)[0].split('/').pop() || 'index.html';
@@ -288,7 +288,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Intercept navigation clicks
   function attachLinkInterceptors() {
-    const internalLinks = document.querySelectorAll('a[href$=".html"], a[href^="./"], a[href^="/"], a.nav-link, a.brand-logo, a.btn, .home-actions a, .btn-solid-white, .btn-ghost-white');
+    const internalLinks = document.querySelectorAll('a[href$=".html"], a[href^="./"], a[href^="/"], a.nav-link, a.ember-desktop-nav__item, a.brand-logo, a.btn, .home-actions a, .btn-solid-white, .btn-ghost-white');
     internalLinks.forEach(link => {
       link.removeEventListener('click', handleLinkClick);
       link.addEventListener('click', handleLinkClick);
@@ -417,321 +417,245 @@ document.addEventListener('DOMContentLoaded', () => {
 
   bindMobileMenu();
 
-  // --- 5. Classic Desktop Navbar: Liquid Fluid Spring Hover Capsule ---
+  // --- 5. Desktop & Tablet Navbar: Ember PillNav (ReactBits-style circle roll + spring dot) ---
   let desktopPillCleanup = null;
+  let lastEmberDotX = null;
+  let hasPlayedEmberMount = false;
 
-  function initDesktopHoverPill() {
+  function initDesktopEmberPillNav(isTransition = false) {
     if (desktopPillCleanup) {
       desktopPillCleanup();
       desktopPillCleanup = null;
     }
 
-    const navMenu = document.getElementById('navMenuDesktop');
-    if (!navMenu) return;
+    const nav = document.getElementById('emberDesktopNav');
+    if (!nav) return;
 
-    let pill = navMenu.querySelector('.nav-hover-pill');
-    if (!pill) {
-      pill = document.createElement('div');
-      pill.className = 'nav-hover-pill';
-      pill.id = 'navHoverPill';
-      pill.setAttribute('aria-hidden', 'true');
-      navMenu.prepend(pill);
+    const bar = nav.querySelector('.ember-desktop-nav__bar');
+    const list = nav.querySelector('.ember-desktop-nav__list');
+    const dot = nav.querySelector('.ember-desktop-nav__dot');
+    const slots = Array.from(nav.querySelectorAll('.ember-desktop-nav__slot'));
+    if (!list || !slots.length) return;
+
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function measure() {
+      slots.forEach(slot => {
+        const item = slot.querySelector('.ember-desktop-nav__item');
+        if (!item) return;
+        const w = item.offsetWidth;
+        const h = item.offsetHeight;
+        if (w > 0 && h > 0) {
+          const fillDiameter = Math.ceil(2 * Math.sqrt((w / 2) * (w / 2) + h * h)) + 4;
+          item.style.setProperty('--pn-fill', `${fillDiameter}px`);
+        }
+      });
     }
 
-    const links = Array.from(navMenu.querySelectorAll('.nav-link'));
-    if (!links.length) return;
+    function getActiveSlot() {
+      const activeItem = nav.querySelector('.ember-desktop-nav__item.active');
+      return activeItem ? activeItem.closest('.ember-desktop-nav__slot') : slots[0];
+    }
 
-    const getActiveIndex = () => {
-      const activeLink = navMenu.querySelector('.nav-link.active');
-      if (!activeLink) return 0;
-      const idx = links.indexOf(activeLink);
-      return idx >= 0 ? idx : 0;
-    };
+    function getSlotCenter(slot) {
+      if (!slot || slot.offsetWidth <= 0) return null;
+      return slot.offsetLeft + slot.offsetWidth / 2;
+    }
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
-
-    // Refined buttery spring physics for smooth, luxurious glide
-    const bounce = 0.18;
-    const stretch = 0.35;
-    const zeta = 0.92;
-    const base = 420;
-
-    const state = {
-      x0: 0,
-      x1: 0,
-      v0: 0,
-      v1: 0,
-      alpha: 1,
-      pop: 1,
-      press: 1,
-      pressVelocity: 0,
-      hover: -1,
-      focus: false,
-      sliding: false,
-      pressing: false
-    };
-
-    const getTargetIndex = () => {
-      if (state.hover >= 0) return state.hover;
-      return getActiveIndex();
-    };
-
-    let rects = [];
-    let lastTop = 0;
-    let lastHeight = 0;
-    let raf = 0;
-    let last = 0;
-
-    const measure = () => {
-      if (!navMenu) return;
-      const menuRect = navMenu.getBoundingClientRect();
-      rects = links.map(link => {
-        const linkRect = link.getBoundingClientRect();
-        return {
-          left: linkRect.left - menuRect.left,
-          top: linkRect.top - menuRect.top,
-          width: linkRect.width,
-          height: linkRect.height
-        };
-      });
-    };
-
-    const sync = () => {
-      const targetIdx = getTargetIndex();
-      links.forEach((link, idx) => {
-        const isLit = idx === targetIdx;
-        link.toggleAttribute('data-lit', isLit);
-      });
-      navMenu.toggleAttribute('data-focus', state.focus && state.hover >= 0);
-    };
-
-    const render = () => {
-      if (!pill) return;
-      const width = Math.max(0, state.x1 - state.x0);
-      const scale = state.press * state.pop;
-      const target = rects[getTargetIndex()];
-      if (target) {
-        lastTop = target.top;
-        lastHeight = target.height;
-      }
-      const squash = target ? 1 - clamp((width / Math.max(target.width, 1) - 1) * 0.3, 0, 0.14) : 1;
-
-      pill.style.width = `${width}px`;
-      pill.style.height = `${lastHeight}px`;
-      pill.style.transform = `translate3d(${state.x0}px, ${lastTop}px, 0) scale(${scale}, ${scale * squash})`;
-      pill.style.opacity = `${state.alpha}`;
-    };
-
-    const tick = (now) => {
-      raf = 0;
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
-      last = now;
-
-      const target = rects[getTargetIndex()];
-      let busy = false;
-
-      if (target) {
-        const t0 = target.left;
-        const t1 = target.left + target.width;
-
-        if (reduce) {
-          state.x0 = t0;
-          state.x1 = t1;
-          state.v0 = 0;
-          state.v1 = 0;
-        } else {
-          // Dual-spring differential simulation for smooth elastic fluid movement
-          const direction = Math.sign((t0 + t1) / 2 - (state.x0 + state.x1) / 2);
-          const lead = base * (1 + 0.9 * stretch);
-          const trail = base * (1 - 0.5 * stretch);
-          const k0 = direction < 0 ? lead : direction > 0 ? trail : base;
-          const k1 = direction > 0 ? lead : direction < 0 ? trail : base;
-          const steps = Math.ceil(dt / (1 / 240));
-          const h = dt / steps;
-          for (let i = 0; i < steps; i++) {
-            state.v0 += (-k0 * (state.x0 - t0) - 2 * zeta * Math.sqrt(k0) * state.v0) * h;
-            state.x0 += state.v0 * h;
-            state.v1 += (-k1 * (state.x1 - t1) - 2 * zeta * Math.sqrt(k1) * state.v1) * h;
-            state.x1 += state.v1 * h;
-          }
-        }
-
-        busy =
-          Math.abs(state.x0 - t0) > 0.05 ||
-          Math.abs(state.x1 - t1) > 0.05 ||
-          Math.abs(state.v0) > 0.5 ||
-          Math.abs(state.v1) > 0.5;
-        if (!busy) state.sliding = false;
-      }
-
-      state.pop += (1 - state.pop) * (reduce ? 1 : 1 - Math.exp(-dt / 0.09));
-      if (Math.abs(1 - state.pop) > 0.001) busy = true;
-
-      const pressTarget = state.pressing ? 0.95 : 1;
-      if (reduce) {
-        state.press = pressTarget;
-        state.pressVelocity = 0;
+    function syncDotLit() {
+      const activeSlot = getActiveSlot();
+      if (activeSlot && activeSlot.hasAttribute('data-hover')) {
+        nav.setAttribute('data-dot-lit', '');
       } else {
-        state.pressVelocity += (-700 * (state.press - pressTarget) - 30 * state.pressVelocity) * dt;
-        state.press += state.pressVelocity * dt;
+        nav.removeAttribute('data-dot-lit');
       }
-      if (Math.abs(state.press - pressTarget) > 0.0005 || Math.abs(state.pressVelocity) > 0.01) busy = true;
+    }
 
-      render();
-      if (busy) raf = requestAnimationFrame(tick);
-    };
+    // 240Hz sub-stepped spring state for the active-route indicator dot
+    let dotX = lastEmberDotX;
+    let dotV = 0;
+    let targetX = getSlotCenter(getActiveSlot());
+    let rafId = 0;
+    let lastTs = 0;
 
-    const wake = () => {
-      if (!raf) {
-        last = 0;
-        raf = requestAnimationFrame(tick);
+    const SPRING_K = 360;
+    const SPRING_BOUNCE = 0.3;
+    const SPRING_C = 2 * (1 - 0.5 * SPRING_BOUNCE) * Math.sqrt(SPRING_K);
+    const FIXED_STEP = 1 / 240;
+
+    function applyDot(x, velocity) {
+      if (!dot || x === null || Number.isNaN(x)) return;
+      const stretch = 1 + Math.min(2.2, Math.abs(velocity) / 700);
+      dot.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scaleX(${stretch.toFixed(3)})`;
+      dot.style.opacity = '1';
+      lastEmberDotX = x;
+    }
+
+    function stepSpring(ts) {
+      if (targetX === null) {
+        rafId = 0;
+        return;
       }
-    };
+      if (!lastTs) lastTs = ts;
+      let dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+      lastTs = ts;
 
-    const enter = (index, event) => {
-      if (event && event.pointerType === 'touch') return;
-      if (window.innerWidth <= 768) return;
-
-      measure();
-
-      if (state.hover >= 0 && state.hover !== index) {
-        state.sliding = true;
+      if (dotX === null) {
+        dotX = targetX;
+        dotV = 0;
+        applyDot(dotX, 0);
+        rafId = 0;
+        return;
       }
-      state.hover = index;
-      state.focus = false;
-      sync();
-      wake();
-    };
 
-    const leave = (event) => {
-      if (event && event.pointerType === 'touch') return;
-      if (state.focus) return;
-      state.hover = -1;
-      state.sliding = true;
-      sync();
-      wake();
-    };
+      while (dt > 0) {
+        const h = Math.min(FIXED_STEP, dt);
+        const accel = -SPRING_K * (dotX - targetX) - SPRING_C * dotV;
+        dotV += accel * h;
+        dotX += dotV * h;
+        dt -= h;
+      }
 
-    const focus = (index, event) => {
-      const target = event?.target;
-      const visible = target instanceof Element && target.matches(':focus-visible');
-      state.focus = visible;
-      state.hover = visible ? index : state.hover;
-      sync();
-      wake();
-    };
+      if (Math.abs(dotX - targetX) < 0.08 && Math.abs(dotV) < 0.8) {
+        dotX = targetX;
+        dotV = 0;
+        applyDot(dotX, 0);
+        rafId = 0;
+        lastTs = 0;
+        return;
+      }
 
-    const blur = () => {
-      if (!state.focus) return;
-      state.focus = false;
-      state.hover = -1;
-      state.sliding = true;
-      sync();
-      wake();
-    };
+      applyDot(dotX, dotV);
+      rafId = requestAnimationFrame(stepSpring);
+    }
 
-    const press = (event) => {
-      if (event && event.button > 0) return;
-      if (event && event.pointerType === 'touch') return;
-      state.pressing = true;
-      wake();
-    };
+    function retargetDot(immediate = false) {
+      const nextTarget = getSlotCenter(getActiveSlot());
+      if (nextTarget === null) {
+        if (dot) dot.style.opacity = '0';
+        targetX = null;
+        return;
+      }
+      targetX = nextTarget;
 
-    const release = () => {
-      if (!state.pressing) return;
-      state.pressing = false;
-      wake();
-    };
+      if (immediate || prefersReducedMotion || dotX === null) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        dotX = targetX;
+        dotV = 0;
+        lastTs = 0;
+        applyDot(dotX, 0);
+        return;
+      }
 
-    // Attach listeners to navigation links (supporting pointerenter and mouseenter)
-    links.forEach((link, idx) => {
-      link.addEventListener('pointerenter', (e) => enter(idx, e));
-      link.addEventListener('mouseenter', (e) => enter(idx, e));
-      link.addEventListener('pointerdown', press);
-      link.addEventListener('focus', (e) => focus(idx, e));
-      link.addEventListener('blur', blur);
+      if (!rafId) {
+        lastTs = 0;
+        rafId = requestAnimationFrame(stepSpring);
+      }
+    }
+
+    measure();
+    syncDotLit();
+    retargetDot(!isTransition);
+
+    if (!hasPlayedEmberMount && !isTransition && !prefersReducedMotion && bar && typeof bar.animate === 'function') {
+      hasPlayedEmberMount = true;
+      bar.animate(
+        [
+          { clipPath: 'inset(0 50% 0 50% round 999px)', opacity: 0.4 },
+          { clipPath: 'inset(0 0% 0 0% round 999px)', opacity: 1 }
+        ],
+        { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
+      );
+    } else {
+      hasPlayedEmberMount = true;
+    }
+
+    const slotListeners = [];
+    slots.forEach(slot => {
+      const onEnter = (e) => {
+        if (e && e.pointerType === 'touch') return;
+        slot.setAttribute('data-hover', '');
+        syncDotLit();
+      };
+      const onLeave = (e) => {
+        if (e && e.pointerType === 'touch') return;
+        slot.removeAttribute('data-hover');
+        syncDotLit();
+      };
+      slot.addEventListener('pointerenter', onEnter);
+      slot.addEventListener('pointerleave', onLeave);
+      slot.addEventListener('focusin', onEnter);
+      slot.addEventListener('focusout', onLeave);
+      slotListeners.push({ slot, onEnter, onLeave });
     });
 
-    navMenu.addEventListener('pointerleave', leave);
-    navMenu.addEventListener('mouseleave', leave);
-    const onFocusOut = (e) => {
-      if (!navMenu.contains(e.relatedTarget)) {
-        leave(e);
-      }
+    const onListLeave = () => {
+      slots.forEach(s => s.removeAttribute('data-hover'));
+      syncDotLit();
     };
-    navMenu.addEventListener('focusout', onFocusOut);
-
-    window.addEventListener('pointerup', release);
-    window.addEventListener('pointercancel', release);
+    list.addEventListener('pointerleave', onListLeave);
 
     const onResize = () => {
       measure();
-      render();
-      wake();
+      retargetDot(true);
     };
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', onResize, { passive: true });
 
-    const ro = new ResizeObserver(() => {
-      measure();
-      render();
-      wake();
-    });
-    ro.observe(navMenu);
+    let ro = null;
+    if (typeof ResizeObserver === 'function') {
+      ro = new ResizeObserver(() => {
+        const hadZeroTarget = targetX === null;
+        measure();
+        retargetDot(hadZeroTarget || !rafId);
+      });
+      ro.observe(list);
+      slots.forEach(s => ro.observe(s));
+    }
 
-    const initializePosition = () => {
-      measure();
-      const target = rects[getTargetIndex()];
-      if (target && target.width > 0) {
-        state.x0 = target.left;
-        state.x1 = target.left + target.width;
-        lastTop = target.top;
-        lastHeight = target.height;
-        state.alpha = 1;
-        render();
-      }
-      sync();
-    };
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (!document.body.contains(nav)) return;
+        measure();
+        retargetDot(!rafId);
+      }).catch(() => {});
+    }
 
-    initializePosition();
-    setTimeout(initializePosition, 50);
-    setTimeout(initializePosition, 250);
-    document.fonts?.ready?.then(initializePosition).catch(() => {});
-
-    // Global reset method for clean transitions
     window.__resetDesktopPill = () => {
-      state.hover = -1;
+      slots.forEach(s => s.removeAttribute('data-hover'));
       measure();
-      const target = rects[getTargetIndex()];
-      if (target && target.width > 0) {
-        state.x0 = target.left;
-        state.x1 = target.left + target.width;
-        lastTop = target.top;
-        lastHeight = target.height;
-        state.alpha = 1;
-        render();
-      }
-      sync();
-      wake();
+      syncDotLit();
+      retargetDot(prefersReducedMotion);
     };
 
     desktopPillCleanup = () => {
-      if (raf) cancelAnimationFrame(raf);
-      ro.disconnect();
-      window.removeEventListener('pointerup', release);
-      window.removeEventListener('pointercancel', release);
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (ro) ro.disconnect();
       window.removeEventListener('resize', onResize);
-      navMenu.removeEventListener('focusout', onFocusOut);
+      list.removeEventListener('pointerleave', onListLeave);
+      slotListeners.forEach(({ slot, onEnter, onLeave }) => {
+        slot.removeEventListener('pointerenter', onEnter);
+        slot.removeEventListener('pointerleave', onLeave);
+        slot.removeEventListener('focusin', onEnter);
+        slot.removeEventListener('focusout', onLeave);
+      });
     };
   }
 
-  initDesktopHoverPill();
+  initDesktopEmberPillNav(false);
 
   // --- 6. Page-Specific Dynamic Re-initialization ---
   function initializePageBehaviors() {
     attachLinkInterceptors();
     bindMobileMenu();
-    initDesktopHoverPill();
+    initDesktopEmberPillNav(true);
 
     // Initialize ShapeGrid if on home page
     const canvas = document.getElementById('shapegrid-canvas');

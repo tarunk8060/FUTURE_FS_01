@@ -42,14 +42,45 @@
           <span>Tarun.K</span>
         </a>
 
-        <!-- Desktop Navigation Links on Right with React Bits–Inspired Shared Hover Pill -->
-        <ul class="nav-menu-desktop" id="navMenuDesktop" role="menubar">
-          <div class="nav-hover-pill" id="navHoverPill" aria-hidden="true"></div>
-          <li role="none"><a href="index.html" class="nav-link" role="menuitem">Home</a></li>
-          <li role="none"><a href="project.html" class="nav-link active" role="menuitem" aria-current="page">Projects</a></li>
-          <li role="none"><a href="expertise.html" class="nav-link" role="menuitem">My Expertise</a></li>
-          <li role="none"><a href="contact.html" class="nav-link" role="menuitem">Contact</a></li>
-        </ul>
+        <!-- Desktop & Tablet Navigation Pills (ReactBits Ember PillNav) -->
+        <div class="ember-desktop-nav" id="emberDesktopNav">
+          <div class="ember-desktop-nav__bar">
+            <div class="ember-desktop-nav__track">
+              <ul class="ember-desktop-nav__list" role="menubar">
+                <li class="ember-desktop-nav__slot" role="none">
+                  <a href="index.html" class="ember-desktop-nav__item" role="menuitem">
+                    <span class="ember-desktop-nav__fill" aria-hidden="true"></span>
+                    <span class="ember-desktop-nav__face">Home</span>
+                    <span class="ember-desktop-nav__face-alt" aria-hidden="true">Home</span>
+                  </a>
+                </li>
+                <li class="ember-desktop-nav__slot" role="none">
+                  <a href="project.html" class="ember-desktop-nav__item active" role="menuitem" aria-current="page">
+                    <span class="ember-desktop-nav__fill" aria-hidden="true"></span>
+                    <span class="ember-desktop-nav__face">Projects</span>
+                    <span class="ember-desktop-nav__face-alt" aria-hidden="true">Projects</span>
+                  </a>
+                </li>
+                <li class="ember-desktop-nav__slot" role="none">
+                  <a href="expertise.html" class="ember-desktop-nav__item" role="menuitem">
+                    <span class="ember-desktop-nav__fill" aria-hidden="true"></span>
+                    <span class="ember-desktop-nav__face">My Expertise</span>
+                    <span class="ember-desktop-nav__face-alt" aria-hidden="true">My Expertise</span>
+                  </a>
+                </li>
+                <li class="ember-desktop-nav__slot" role="none">
+                  <a href="contact.html" class="ember-desktop-nav__item" role="menuitem">
+                    <span class="ember-desktop-nav__fill" aria-hidden="true"></span>
+                    <span class="ember-desktop-nav__face">Contact</span>
+                    <span class="ember-desktop-nav__face-alt" aria-hidden="true">Contact</span>
+                  </a>
+                </li>
+              </ul>
+              <span class="ember-desktop-nav__dot" aria-hidden="true"></span>
+            </div>
+            <span class="ember-desktop-nav__rim" aria-hidden="true"></span>
+          </div>
+        </div>
       </div>
     </nav>
 

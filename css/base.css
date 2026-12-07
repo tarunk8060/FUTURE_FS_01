@@ -208,122 +208,195 @@ body.page-contact {
   transition: border-color 0.3s ease, color 0.3s ease;
 }
 
-/* Shared Desktop Navigation Menu & React Bits-Inspired Shared Hover Pill */
-.nav-menu-desktop {
+/* Shared Desktop & Tablet Navigation: ReactBits Ember PillNav (#ff5a1f) */
+.ember-desktop-nav {
+  --pn-h: 44px;
+  --pn-pad: 4px;
+  --pn-inner: 36px;
+  --pn-item-gap: 3px;
+  --pn-x: 16px;
+  --pn-font: 14px;
+  --pn-roll: calc(var(--pn-inner) / 2 + 0.7em);
+
+  --pn-surface: rgba(38, 35, 46, 0.66);
+  --pn-blur: blur(20px) saturate(1.6);
+  --pn-edge: rgba(255, 255, 255, 0.08);
+  --pn-rim: rgba(255, 255, 255, 0.07);
+  --pn-shadow: 0 22px 44px -20px rgba(0, 0, 0, 0.8), 0 6px 16px -8px rgba(0, 0, 0, 0.5);
+
+  --pn-tile: linear-gradient(180deg, #3a3644 0%, #27242f 100%);
+  --pn-tile-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+                 inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                 0 4px 10px -4px rgba(0, 0, 0, 0.7);
+  --pn-strong: #f4f4f5;
+  --pn-pill: #ff5a1f;
+  --pn-pill-ink: #ffffff;
+  --pn-dot: #ff5a1f;
+  --pn-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px -6px rgba(0, 0, 0, 0.45);
+
   position: relative;
-  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: var(--pn-font);
+  line-height: 1;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ember-desktop-nav__bar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: var(--pn-h);
+  padding: var(--pn-pad);
+  border-radius: 999px;
+  background: var(--pn-surface);
+  backdrop-filter: var(--pn-blur);
+  -webkit-backdrop-filter: var(--pn-blur);
+  box-shadow: var(--pn-shadow);
+}
+
+.ember-desktop-nav__rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px var(--pn-edge),
+    inset 0 1px 0 var(--pn-rim);
+  z-index: 3;
+}
+
+.ember-desktop-nav__track {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.35rem 0.45rem;
-  border-radius: 9999px;
-  background: #0A090F;
-  border: 1px solid var(--nav-border, rgba(164, 69, 245, 0.35));
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), 0 0 15px var(--nav-glow, rgba(164, 69, 245, 0.08));
-  isolation: isolate;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  height: 100%;
 }
 
-/* Shared Animated Hover Capsule (React Bits Pill Nav — Borderless, No Outline, Ring or Shadow) */
-.nav-hover-pill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  border-radius: 9999px;
-  background: var(--nav-capsule-bg);
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-  pointer-events: none;
-  opacity: 1;
-  z-index: 1;
-  transform-origin: 50% 50%;
-  will-change: transform, width, opacity;
-  transition: background 0.3s ease;
+.ember-desktop-nav__list {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--pn-item-gap);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  z-index: 2;
 }
 
-.nav-hover-pill.is-visible {
-  opacity: 1;
+.ember-desktop-nav__slot {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
-/* Desktop Navigation Link Typography & Interactive Layering */
-.nav-link {
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: #B8B8C2 !important;
-  padding: 0.55rem 1.25rem;
-  border-radius: 9999px;
-  background: transparent !important;
-  box-shadow: none !important;
-  border: none !important;
-  text-decoration: none;
+.ember-desktop-nav__item {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  position: relative;
-  z-index: 2;
-  transition: color 0.2s ease;
+  height: var(--pn-inner);
+  padding: 0 var(--pn-x);
+  border-radius: 999px;
+  background: var(--pn-tile);
+  box-shadow: var(--pn-tile-rim);
+  color: var(--pn-strong) !important;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  isolation: isolate;
 }
 
-/* Tab covered by active/hover capsule receives high-contrast text color */
-.nav-link[data-lit] {
-  color: var(--nav-capsule-text, #FFFFFF) !important;
-  font-weight: 600;
-  background: transparent !important;
-  box-shadow: none !important;
-  transform: none !important;
-}
-
-/* Active tab when pill temporarily slides to another tab */
-.nav-link.active:not([data-lit]) {
-  color: #E2E8F0 !important;
-  font-weight: 600;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-/* Home page dark ink contrast against pure white capsule */
-body.page-home .nav-link[data-lit] {
-  color: #090A0F !important;
-  font-weight: 600;
-}
-
-body.page-home .nav-link.active:not([data-lit]) {
-  color: #FFFFFF !important;
-  font-weight: 600;
-}
-
-.nav-link:focus-visible {
-  outline: 2px solid var(--nav-border, rgba(164, 69, 245, 0.6));
+.ember-desktop-nav__item:focus-visible {
+  outline: 2px solid rgba(255, 90, 31, 0.75);
   outline-offset: 2px;
 }
 
-/* Active State: Clean Text Without Permanent Hardcoded CSS Pill Background */
-.nav-link.active {
+.ember-desktop-nav__fill {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: var(--pn-fill, 110px);
+  height: var(--pn-fill, 110px);
+  margin-left: calc(var(--pn-fill, 110px) / -2);
+  margin-top: calc(var(--pn-fill, 110px) / -2);
+  border-radius: 50%;
+  background: var(--pn-pill);
+  box-shadow: var(--pn-pill-shadow);
+  pointer-events: none;
+  z-index: -1;
+  transform: scale(0);
+  transition: transform 0.36s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
+.ember-desktop-nav__slot[data-hover] .ember-desktop-nav__fill {
+  transform: scale(1);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ember-desktop-nav__face,
+.ember-desktop-nav__face-alt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.36s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
+.ember-desktop-nav__face {
+  color: var(--pn-strong);
+  transform: translateY(0);
+}
+
+.ember-desktop-nav__face-alt {
+  position: absolute;
+  inset: 0;
+  color: var(--pn-pill-ink);
   font-weight: 600;
-  background: transparent !important;
-  box-shadow: none !important;
+  transform: translateY(var(--pn-roll));
 }
 
-/* Hover pill active on desktop/laptop and hidden on mobile screens */
-.nav-hover-pill {
-  display: block;
+.ember-desktop-nav__slot[data-hover] .ember-desktop-nav__face {
+  transform: translateY(calc(var(--pn-roll) * -1));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (max-width: 680px) {
-  .nav-hover-pill {
-    display: none !important;
-  }
+.ember-desktop-nav__slot[data-hover] .ember-desktop-nav__face-alt {
+  transform: translateY(0);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ember-desktop-nav__dot {
+  position: absolute;
+  left: 0;
+  bottom: calc((var(--pn-inner) - var(--pn-font)) / 4 - 2px);
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 999px;
+  background: var(--pn-dot);
+  pointer-events: none;
+  z-index: 4;
+  will-change: transform;
+  transition: background-color 0.3s ease;
+}
+
+.ember-desktop-nav[data-dot-lit] .ember-desktop-nav__dot {
+  background: var(--pn-pill-ink);
 }
 
 /* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
-  .nav-hover-pill {
-    transition: opacity 0.15s ease !important;
+  .ember-desktop-nav__fill,
+  .ember-desktop-nav__face,
+  .ember-desktop-nav__face-alt,
+  .ember-desktop-nav__dot {
+    transition: none !important;
   }
 }
 
@@ -537,14 +610,11 @@ body.page-home .nav-link.active:not([data-lit]) {
     height: 28px;
     font-size: 0.85rem;
   }
-  .nav-menu-desktop {
-    display: flex !important;
-    gap: 0.25rem;
-    padding: 0.3rem 0.45rem;
-  }
-  .nav-link {
-    font-size: 0.86rem;
-    padding: 0.45rem 1rem;
+  .ember-desktop-nav {
+    --pn-h: 40px;
+    --pn-inner: 32px;
+    --pn-x: 13px;
+    --pn-font: 13px;
   }
   .mobile-toggle {
     display: none !important;

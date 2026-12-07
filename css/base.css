@@ -4,7 +4,7 @@
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
-@import "pill-nav.css";
+@import "pill-nav.css?v=2.8";
 
 *, *::before, *::after {
   margin: 0;
@@ -165,14 +165,14 @@ body.page-home {
   --nav-brand-color: #FFFFFF;
 }
 
-/* Page 2: Projects — Electric Violet / Purple */
+/* Page 2: Projects — Deep Dark Purple / Violet */
 body.page-projects {
-  --nav-capsule-bg: linear-gradient(135deg, #A445F5 0%, #8B20D9 100%);
+  --nav-capsule-bg: linear-gradient(135deg, #6b21a8 0%, #4c1d95 100%);
   --nav-capsule-text: #FFFFFF;
-  --nav-border: rgba(164, 69, 245, 0.35);
-  --nav-glow: rgba(164, 69, 245, 0.12);
-  --nav-brand-border: rgba(164, 69, 245, 0.6);
-  --nav-brand-color: #C084FC;
+  --nav-border: rgba(126, 34, 206, 0.42);
+  --nav-glow: rgba(107, 33, 168, 0.16);
+  --nav-brand-border: rgba(147, 51, 234, 0.65);
+  --nav-brand-color: #A855F7;
 }
 
 /* Page 3: My Expertise — High-Voltage Orange (#ff6b2b) */
@@ -185,14 +185,14 @@ body.page-expertise {
   --nav-brand-color: #ff6b2b;
 }
 
-/* Page 4: Contact — MacBook Midnight Slate / Electric Blue (#3b82f6) */
+/* Page 4: Contact — Deep Midnight Navy Blue */
 body.page-contact {
-  --nav-capsule-bg: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  --nav-capsule-bg: linear-gradient(135deg, #1e3a6b 0%, #112344 100%);
   --nav-capsule-text: #FFFFFF;
-  --nav-border: rgba(59, 130, 246, 0.38);
-  --nav-glow: rgba(59, 130, 246, 0.15);
-  --nav-brand-border: rgba(96, 165, 250, 0.6);
-  --nav-brand-color: #7fa8dc;
+  --nav-border: rgba(49, 81, 125, 0.45);
+  --nav-glow: rgba(30, 58, 107, 0.2);
+  --nav-brand-border: rgba(77, 116, 168, 0.65);
+  --nav-brand-color: #608EC9;
 }
 
 .brand-symbol {
@@ -246,58 +246,61 @@ body.page-contact {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Section-specific colors per nav item (matching each page theme) */
-/* 1. Home — Technical White / Monochrome */
-.ember-desktop-nav__slot:nth-child(1) {
-  --pn-pill: linear-gradient(135deg, #ffffff 0%, #eaeaea 100%);
-  --pn-pill-ink: #090a0f;
-  --pn-focus: rgba(255, 255, 255, 0.85);
-}
-
-/* 2. Projects — Electric Violet */
-.ember-desktop-nav__slot:nth-child(2) {
-  --pn-pill: linear-gradient(135deg, #a445f5 0%, #8b20d9 100%);
-  --pn-pill-ink: #ffffff;
-  --pn-focus: rgba(164, 69, 245, 0.85);
-}
-
-/* 3. My Expertise — High-Voltage Orange */
-.ember-desktop-nav__slot:nth-child(3) {
-  --pn-pill: linear-gradient(135deg, #ff6b2b 0%, #ea580c 100%);
-  --pn-pill-ink: #ffffff;
-  --pn-focus: rgba(255, 107, 43, 0.85);
-}
-
-/* 4. Contact — Electric Blue */
-.ember-desktop-nav__slot:nth-child(4) {
-  --pn-pill: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-  --pn-pill-ink: #ffffff;
-  --pn-focus: rgba(59, 130, 246, 0.85);
-}
-
-/* Active page dot & glass rim accent matching the active section */
+/* Page-wide Section Theme for the Entire Navbar (all items adopt the active section's palette) */
+/* 1. Home — White & Black Monochrome */
 body.page-home .ember-desktop-nav {
+  --pn-surface: rgba(14, 15, 19, 0.8);
+  --pn-tile: linear-gradient(180deg, #202229 0%, #121318 100%);
+  --pn-strong: #f4f4f5;
+  --pn-pill: linear-gradient(135deg, #ffffff 0%, #e4e4e7 100%);
+  --pn-pill-ink: #090a0f;
   --pn-dot: #ffffff;
   --pn-dot-lit: #090a0f;
   --pn-edge: rgba(255, 255, 255, 0.16);
+  --pn-rim: rgba(255, 255, 255, 0.12);
+  --pn-focus: rgba(255, 255, 255, 0.85);
 }
 
+/* 2. Projects — Deep Dark Purple */
 body.page-projects .ember-desktop-nav {
-  --pn-dot: #c084fc;
+  --pn-surface: rgba(18, 10, 31, 0.84);
+  --pn-tile: linear-gradient(180deg, #24143d 0%, #140a24 100%);
+  --pn-strong: #f3e8ff;
+  --pn-pill: linear-gradient(135deg, #6b21a8 0%, #4c1d95 100%);
+  --pn-pill-ink: #ffffff;
+  --pn-dot: #9333ea;
   --pn-dot-lit: #ffffff;
-  --pn-edge: rgba(164, 69, 245, 0.3);
+  --pn-edge: rgba(126, 34, 206, 0.42);
+  --pn-rim: rgba(168, 85, 247, 0.16);
+  --pn-focus: rgba(126, 34, 206, 0.85);
 }
 
+/* 3. My Expertise — High-Voltage Ember Orange */
 body.page-expertise .ember-desktop-nav {
+  --pn-surface: rgba(34, 19, 13, 0.8);
+  --pn-tile: linear-gradient(180deg, #3b2319 0%, #24140e 100%);
+  --pn-strong: #fff7ed;
+  --pn-pill: linear-gradient(135deg, #ff6b2b 0%, #ea580c 100%);
+  --pn-pill-ink: #ffffff;
   --pn-dot: #ff6b2b;
   --pn-dot-lit: #ffffff;
-  --pn-edge: rgba(255, 107, 43, 0.3);
+  --pn-edge: rgba(255, 107, 43, 0.36);
+  --pn-rim: rgba(255, 158, 108, 0.16);
+  --pn-focus: rgba(255, 107, 43, 0.85);
 }
 
+/* 4. Contact — Deep Midnight Navy Blue */
 body.page-contact .ember-desktop-nav {
-  --pn-dot: #60a5fa;
+  --pn-surface: rgba(10, 16, 28, 0.86);
+  --pn-tile: linear-gradient(180deg, #162238 0%, #0d1524 100%);
+  --pn-strong: #e2e8f0;
+  --pn-pill: linear-gradient(135deg, #1e3a6b 0%, #112344 100%);
+  --pn-pill-ink: #ffffff;
+  --pn-dot: #4d74a8;
   --pn-dot-lit: #ffffff;
-  --pn-edge: rgba(59, 130, 246, 0.3);
+  --pn-edge: rgba(49, 81, 125, 0.48);
+  --pn-rim: rgba(127, 168, 220, 0.14);
+  --pn-focus: rgba(49, 81, 125, 0.85);
 }
 
 .ember-desktop-nav__bar {

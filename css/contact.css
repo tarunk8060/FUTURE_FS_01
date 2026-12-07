@@ -148,7 +148,7 @@ body.page-contact .mobile-nav-item.active {
    2-Column Layout Grid (Classic Architecture)
    ========================================================================== */
 .contact-section {
-  padding-top: 140px;
+  padding-top: 152px;
   padding-bottom: 90px;
   position: relative;
   z-index: 1;
@@ -575,13 +575,13 @@ body.page-contact .footer-bottom {
 
 @media (max-width: 768px) {
   .contact-section {
-    padding-top: 120px;
+    padding-top: 128px;
   }
 }
 
 @media (max-width: 600px) {
   .contact-section {
-    padding-top: 120px;
+    padding-top: 128px;
     padding-bottom: 60px;
   }
 

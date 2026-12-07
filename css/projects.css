@@ -104,7 +104,7 @@ body.page-projects .mobile-nav-item.active {
    Projects Header Section
    ========================================================================== */
 .projects-header-section {
-  padding-top: 140px;
+  padding-top: 152px;
   padding-bottom: 50px;
   position: relative;
   z-index: 1;
@@ -789,7 +789,7 @@ body.page-projects .footer-bottom {
 
 @media (max-width: 600px) {
   .projects-header-section {
-    padding-top: 110px;
+    padding-top: 118px;
   }
   .card-body {
     padding: 1.35rem;
